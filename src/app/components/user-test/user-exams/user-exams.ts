@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import { UserExam } from '../../../models/exam-models';
-import { Login } from '../../../services/login';
-import { Exam } from '../../../services/exam';
-import { CommonModule } from '@angular/common';
 
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { UserExam } from '../../../models/exam-models';
+import { Exam } from '../../../services/exam';
 
 @Component({
   selector: 'app-user-exams',
@@ -12,27 +11,47 @@ import { CommonModule } from '@angular/common';
   templateUrl: './user-exams.html',
   styleUrl: './user-exams.css',
 })
-export class UserExams {
-  userExams: UserExam[] = [];
-  userId: number = 0;
+export class UserExams implements OnInit {
 
-  constructor(private examService: Exam, private router: Router,
-    private loginService: Login
+  userExams: UserExam[] = [];
+
+  // Temporary User ID until authentication is implemented
+  userId: number = 3;
+
+  constructor(
+    private examService: Exam,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
-    // this.userId = this.loginService.userId;
+    this.loadUserExams();
+  }
 
-    const userId = this.userId; // Replace with actual user ID
-    this.examService.getUserExams(userId).subscribe((data) => {
-      this.userExams = data;
+  loadUserExams(): void {
+    console.log('Fetching exams for User ID:', this.userId);
+
+    this.examService.getUserExams(this.userId).subscribe({
+      next: (data) => {
+        console.log('User Exams API Response:', data);
+        this.userExams = data;
+      },
+      error: (error) => {
+        console.error('Error fetching user exams:', error);
+      }
     });
   }
 
   resumeExam(examId: number): void {
-    this.router.navigate(['/exam'], { state: { examId }, queryParams: { examId } });
+    this.router.navigate(['/exam'], {
+      state: { examId },
+      queryParams: { examId }
+    });
   }
+
   takeToCompletedExam(examId: number): void {
-    this.router.navigate(['/exam/view-result'], { state: { examId }, queryParams: { examId } });
+    this.router.navigate(['/exam/view-result'], {
+      state: { examId },
+      queryParams: { examId }
+    });
   }
 }

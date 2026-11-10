@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CoursesService } from '../../services/courses';
 import { Course } from '../../models/course';
@@ -8,12 +8,12 @@ import { TechFilter } from '../tech-filter/tech-filter';
 
 @Component({
   selector: 'app-courses',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TechFilter],
+  imports: [CommonModule, FormsModule, TechFilter],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
 })
 export class Courses {
-    courses: Course[] = [];
+  courses: Course[] = [];
   onlyAvailableTest = false;
   userId: number = 0;
   technologySelected: string = 'Azure'; // Default selected technology
@@ -62,7 +62,7 @@ export class Courses {
     let filtered = this.courses.filter((course) =>
       course.title
         .toLocaleLowerCase()
-        .startsWith(this.technologySelected.toLocaleLowerCase())
+        .includes(this.technologySelected.toLocaleLowerCase())
     );
 
     // Additional filter: Show only available tests if toggle is active
@@ -75,7 +75,7 @@ export class Courses {
 
   getCoursesForTech(tech: string): Course[] {
     return this.courses.filter((course) =>
-      course.title.toLocaleLowerCase().startsWith(tech.toLocaleLowerCase())
+      course.title.toLocaleLowerCase().includes(tech.toLocaleLowerCase())
     );
   }
 
@@ -86,7 +86,7 @@ export class Courses {
           course.questionsAvailable == this.onlyAvailableTest &&
           course.title
             .toLocaleLowerCase()
-            .startsWith(this.technologySelected.toLocaleLowerCase())
+            .includes(this.technologySelected.toLocaleLowerCase())
       );
     }
   }

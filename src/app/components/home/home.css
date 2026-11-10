@@ -1,68 +1,111 @@
+
 /* Hero Section */
 .hero-section {
-    background: linear-gradient(135deg, #4a90e2, #0056b3);
-    padding: 100px 20px;
+  background: linear-gradient(135deg, #4a90e2, #0056b3);
+  padding: 100px 20px;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+.hero-content p {
+  font-size: 1.2rem;
+}
+
+.hero-content .btn {
+  border-radius: 30px;
+}
+
+/* Feature Cards */
+.feature-link {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.feature-card {
+  height: 100%;
+  background-color: #fff;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.feature-link:hover .feature-card {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+.feature-link:focus-visible {
+  outline: 3px solid #007bff;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* Tech Stack Section */
+.tech-stack-section {
+  background: #f9f9f9;
+}
+
+.tech-stack-card {
+  background-color: #fff;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.tech-stack-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.tech-stack-card p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* General */
+.text-primary {
+  color: #007bff !important;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+.text-success {
+  color: #28a745 !important;
+}
+
+.text-info {
+  color: #17a2b8 !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 70px 20px;
   }
-  
+
   .hero-content h1 {
-    font-size: 3rem;
-    font-weight: bold;
+    font-size: 2.2rem;
   }
-  
+
   .hero-content p {
-    font-size: 1.2rem;
-  }
-  
-  .hero-content .btn {
-    border-radius: 30px;
-  }
-  
-  /* Feature Cards */
-  .feature-card {
-    transition: transform 0.3s, box-shadow 0.3s;
-    background-color: #fff;
-  }
-  
-  .feature-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  }
-  
-  /* Tech Stack Section */
-  .tech-stack-section {
-    background: #f9f9f9;
-  }
-  
-  .tech-stack-card {
-    transition: transform 0.3s, box-shadow 0.3s;
-    background-color: #fff;
-  }
-  
-  .tech-stack-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  }
-  
-  .tech-stack-card p {
-    margin: 0;
     font-size: 1rem;
-    font-weight: 500;
   }
-  
-  /* General */
-  .text-primary {
-    color: #007bff !important;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .feature-card,
+  .tech-stack-card {
+    transition: none;
   }
-  
-  .text-warning {
-    color: #ffc107 !important;
+
+  .feature-link:hover .feature-card,
+  .tech-stack-card:hover {
+    transform: none;
   }
-  
-  .text-success {
-    color: #28a745 !important;
-  }
-  
-  .text-info {
-    color: #17a2b8 !important;
-  }
-  
+}
