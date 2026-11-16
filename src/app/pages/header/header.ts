@@ -26,6 +26,8 @@ export class Header implements OnInit, OnDestroy {
   isAdmin = false;
   claims: Claim[] = [];
   profilePictureUrl = '';
+  // Course search
+  searchTerm: string = '';
 
   private readonly destroying$ = new Subject<void>();
 
@@ -73,6 +75,10 @@ export class Header implements OnInit, OnDestroy {
         this.router.navigateByUrl(redirectStartPage);
       }
     }
+
+    // Restore search text when returning to the header
+    this.searchTerm = this.router.parseUrl(this.router.url)
+      .queryParams['search'] || '';
   }
 
   setLoginDisplay(): void {
@@ -85,7 +91,6 @@ export class Header implements OnInit, OnDestroy {
     this.router.navigate(['/home']);
   }
 
-  // Keep these methods if your existing header template uses them
   loginRedirect(): void {
     this.login();
   }
@@ -103,6 +108,17 @@ export class Header implements OnInit, OnDestroy {
     this.profilePictureUrl = '';
 
     this.router.navigate(['/home']);
+  }
+
+  // Search courses
+  searchCourses(): void {
+    const searchText = this.searchTerm.trim();
+
+    this.router.navigate(['/courses'], {
+      queryParams: {
+        search: searchText || null
+      }
+    });
   }
 
   getUserInfo(): void {
@@ -124,8 +140,8 @@ export class Header implements OnInit, OnDestroy {
   }
 
   editProfile(): void {
-  this.router.navigate(['/user/update-profile']);
-}
+    this.router.navigate(['/user/update-profile']);
+  }
 
   ngOnDestroy(): void {
     this.destroying$.next();

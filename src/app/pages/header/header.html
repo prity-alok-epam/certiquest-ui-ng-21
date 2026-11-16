@@ -123,19 +123,18 @@
             </ul>
 
             <!-- Search Box -->
-            <form class="d-flex me-3">
-                <input
-                    class="form-control me-2"
-                    type="search"
-                    placeholder="Search courses"
-                    aria-label="Search courses" />
+           <form class="d-flex me-3" (ngSubmit)="searchCourses()">
+           <input
+             class="form-control me-2"
+             type="search"
+             name="searchTerm"
+            [(ngModel)]="searchTerm"
+            placeholder="Search courses"
+            aria-label="Search courses" />
 
-                <button
-                    class="btn btn-outline-success"
-                    type="submit">
-                    Search
-                </button>
-            </form>
+           <button
+            class="btn btn-outline-success" type="submit">Search</button>
+           </form>
 
             <!-- Login / Logout / Profile -->
             <ul class="navbar-nav">

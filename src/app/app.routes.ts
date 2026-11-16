@@ -40,40 +40,40 @@ export const routes: Routes = [
   {
     path: 'exam/start',
     component: AgreementPage,
-    canActivate: [canActivateGuard],
+    // canActivate: [canActivateGuard],
   },
   {
     path: 'user-exams',
     component: UserExams,
-    canActivate: [canActivateGuard],
+    // canActivate: [canActivateGuard],
   },
   { path: 'user/update-profile', component: UpdateProfile },
-  { path: 'exam', component: Exam, canActivate: [canActivateGuard] },
+  { path: 'exam', component: Exam },
   {
     path: 'exam/feedback',
     component: GetExamFeedbackAndSubmit,
-    canActivate: [canActivateGuard],
+    // canActivate: [canActivateGuard],
   },
   {
     path: 'exam/view-result',
     component: ViewResult,
-    canActivate: [canActivateGuard],
+    // canActivate: [canActivateGuard],
   },
   { path: 'videos', component: VideoList },
   {
     path: 'admin/question/list',
     component: QuestionsList,
-    canActivate: [canActivateAdminGuard],
+    // canActivate: [canActivateAdminGuard],
   },
   {
     path: 'admin/question/create',
     component: CreateQuestionChoice,
-    canActivate: [canActivateAdminGuard],
+    // canActivate: [canActivateAdminGuard],
   },
   {
     path: 'admin/question/edit/:id',
     component: CreateQuestionChoice,
-    canActivate: [canActivateAdminGuard],
+    // canActivate: [canActivateAdminGuard],
   },
   { path: '**', redirectTo: 'home' },
 ];
