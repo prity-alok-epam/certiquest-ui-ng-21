@@ -48,11 +48,11 @@ export class Exam {
     );
   }
 
-  getUserExams(userId: number): Observable<UserExam[]> {
-    return this.http.get<UserExam[]>(
-      `${this.baseUrl}/exam/get-user-exams/${userId}`
-    );
-  }
+  getUserExams(): Observable<UserExam[]> {
+  return this.http.get<UserExam[]>(
+    `${this.baseUrl}/Exam/get-user-exams/{userId}`
+  );
+}
 
   submitFeedback(feedbackPayload: ExamFeedback): Observable<any> {
     return this.http.put(`${this.baseUrl}/exam/update-exam-status/${feedbackPayload.examId}`, feedbackPayload);

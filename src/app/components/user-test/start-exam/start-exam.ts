@@ -27,7 +27,7 @@ export class StartExam implements OnInit {
   @Input() selectedCourse: Course | undefined | null = null;
 
   // Temporary User ID until authentication is implemented
-  userId: number = 3;
+  userId: number = 0;
 
   examMetaData: ExamMetaData | null = null;
 

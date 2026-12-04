@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -14,9 +13,7 @@ import { Exam } from '../../../services/exam';
 export class UserExams implements OnInit {
 
   userExams: UserExam[] = [];
-
-  // Temporary User ID until authentication is implemented
-  userId: number = 3;
+    userId: number = 0;
 
   constructor(
     private examService: Exam,
@@ -28,9 +25,9 @@ export class UserExams implements OnInit {
   }
 
   loadUserExams(): void {
-    console.log('Fetching exams for User ID:', this.userId);
+    console.log('Fetching exams for the logged-in user');
 
-    this.examService.getUserExams(this.userId).subscribe({
+    this.examService.getUserExams().subscribe({
       next: (data) => {
         console.log('User Exams API Response:', data);
         this.userExams = data;

@@ -28,10 +28,12 @@
                         <p>There are {{course.questionCount}} questions to evaluate your knowledge.</p>
                     </div>
                     <div class="card-footer text-center">
-                        <button class="btn btn-primary" [disabled]="!userId || !course.questionCount"
-                            (click)="startTest(course.courseId)">
-                            Start a Test
-                        </button>
+                        <button
+    class="btn btn-primary"
+    [disabled]="!userId || !(course.questionCount > 0)"
+    (click)="startTest(course.courseId)">
+    Start a Test
+</button>
                     </div>
                 </div>
             </div>

@@ -13,10 +13,12 @@ import { ViewResult } from './components/user-test/view-result/view-result';
 import { VideoList } from './components/video-list/video-list';
 import { QuestionsList } from './components/admin/questions-list/questions-list';
 import { CreateQuestionChoice } from './components/admin/create-question-choice/create-question-choice';
+import { Login } from './components/login/login';
 
 export const routes: Routes = [
-    { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
   { path: 'home', component: Home },
+  { path: 'login', component: Login },
   {
     path: 'about',
     loadComponent: () =>

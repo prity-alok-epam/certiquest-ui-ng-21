@@ -22,12 +22,12 @@ interface Claim {
   styleUrl: './header.css',
 })
 export class Header implements OnInit, OnDestroy {
+
   loginDisplay = false;
   isAdmin = false;
   claims: Claim[] = [];
   profilePictureUrl = '';
-  // Course search
-  searchTerm: string = '';
+  searchTerm = '';
 
   private readonly destroying$ = new Subject<void>();
 
@@ -38,57 +38,57 @@ export class Header implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Check the current login status
-    this.loginService.setLoginDisplay();
-    this.loginDisplay = this.loginService.loginDisplay;
 
-    // Subscribe to user claims and roles
+    // Restore the existing login session.
+    this.loginService.setLoginDisplay();
+
+    // Subscribe to login claims.
     this.loginService.claims$
       .pipe(takeUntil(this.destroying$))
       .subscribe((claims) => {
-        this.claims = claims;
 
+        this.claims = claims;
+        this.loginDisplay = this.loginService.isLoggedIn;
+
+        // The Login service creates a claim named 'roles'.
         const roleClaim = claims.find(
-          (claim) => claim.claim === 'extension_userRoles'
+          claim => claim.claim === 'roles'
         );
 
         this.isAdmin = roleClaim
-          ? roleClaim.value.split(',').some((role) => role.trim() === 'Admin')
-          : false;
+          ? roleClaim.value
+              .split(',')
+              .some(role => role.trim() === 'Admin')
+          : this.loginService.userRoles.includes('Admin');
 
-        this.loginDisplay = this.loginService.loginDisplay;
+        // Load profile when a user logs in.
+        if (this.loginDisplay) {
+          this.getUserInfo();
+        } else {
+          this.profilePictureUrl = '';
+        }
       });
 
-    // Load user profile immediately and refresh every 30 seconds
+    // Refresh profile information every 30 seconds.
     timer(0, 30000)
       .pipe(takeUntil(this.destroying$))
       .subscribe(() => {
         this.getUserInfo();
       });
 
-    // Redirect to the previously requested page after login
-    if (this.loginDisplay) {
-      const redirectStartPage = localStorage.getItem('redirectStartPage');
-
-      if (redirectStartPage) {
-        localStorage.removeItem('redirectStartPage');
-        this.router.navigateByUrl(redirectStartPage);
-      }
-    }
-
-    // Restore search text when returning to the header
-    this.searchTerm = this.router.parseUrl(this.router.url)
-      .queryParams['search'] || '';
+    // Restore search text.
+    this.searchTerm =
+      this.router.parseUrl(this.router.url).queryParams['search'] || '';
   }
 
   setLoginDisplay(): void {
     this.loginService.setLoginDisplay();
-    this.loginDisplay = this.loginService.loginDisplay;
+    this.loginDisplay = this.loginService.isLoggedIn;
   }
 
-  // Navigate to the local login page
+  // Navigate to the local Login component.
   login(): void {
-    this.router.navigate(['/home']);
+    this.router.navigate(['/login']);
   }
 
   loginRedirect(): void {
@@ -99,9 +99,11 @@ export class Header implements OnInit, OnDestroy {
     this.login();
   }
 
-  // Local logout
+  // Logout the current user.
   logout(): void {
+
     this.loginService.logout();
+
     this.loginDisplay = false;
     this.isAdmin = false;
     this.claims = [];
@@ -110,8 +112,9 @@ export class Header implements OnInit, OnDestroy {
     this.router.navigate(['/home']);
   }
 
-  // Search courses
+  // Search courses.
   searchCourses(): void {
+
     const searchText = this.searchTerm.trim();
 
     this.router.navigate(['/courses'], {
@@ -121,10 +124,13 @@ export class Header implements OnInit, OnDestroy {
     });
   }
 
+  // Load logged-in user's profile.
   getUserInfo(): void {
+
     const userId = this.loginService.userId;
 
     if (userId && userId > 0) {
+
       this.userService
         .getUserProfile(userId)
         .pipe(takeUntil(this.destroying$))
@@ -134,11 +140,12 @@ export class Header implements OnInit, OnDestroy {
           },
           error: (error) => {
             console.error('Failed to load user profile:', error);
-          },
+          }
         });
     }
   }
 
+  // Navigate to Update Profile.
   editProfile(): void {
     this.router.navigate(['/user/update-profile']);
   }

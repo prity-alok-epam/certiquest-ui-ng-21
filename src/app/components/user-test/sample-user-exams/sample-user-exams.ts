@@ -20,10 +20,9 @@ export class SampleUserExams {
   ) {}
 
   ngOnInit(): void {
-    // this.userId = this.loginService.userId;
+    this.userId = this.loginService.userId;
 
-    const userId = this.userId; // Replace with actual user ID
-    this.examService.getUserExams(userId).subscribe((data) => {
+    this.examService.getUserExams().subscribe((data) => {
       this.userExams = data;
     });
   }

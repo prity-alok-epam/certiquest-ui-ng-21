@@ -6,11 +6,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 
 import { CoursesService } from '../../services/courses';
+import { Login } from '../../services/login';
 import { Course } from '../../models/course';
 import { TechFilter } from '../tech-filter/tech-filter';
 
 @Component({
   selector: 'app-courses',
+  standalone: true,
   imports: [CommonModule, FormsModule, TechFilter],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
@@ -21,47 +23,41 @@ export class Courses implements OnInit, OnDestroy {
   filteredCourses: Course[] = [];
 
   onlyAvailableTest = false;
-  userId: number = 3;
+  userId = 0;
 
-  // Default selected technology
-  technologySelected: string = 'Azure';
-
-  // Search term received from Header
-  searchTerm: string = '';
+  technologySelected = 'Azure';
+  searchTerm = '';
 
   private readonly destroying$ = new Subject<void>();
 
   techData = [
-    { name: 'Angular', image: '../../../assets/technologies/angular.svg' },
+    { name: 'Angular', image: 'CertiQuest\src\assets\technologies/angular.svg' },
     { name: 'React', image: '../../../assets/technologies/react.svg' },
     { name: 'Azure', image: '../../../assets/technologies/azure.svg' },
-    {
-      name: '.Net Core',
-      image: '../../../assets/technologies/dotnet-core.svg',
-    },
-    {
-      name: 'Javascript',
-      image: '../../../assets/technologies/javascript.svg',
-    },
+    { name: '.Net Core', image: '../../../assets/technologies/dotnet-core.svg' },
+    { name: 'Javascript', image: '../../../assets/technologies/javascript.svg' },
     { name: 'Java', image: '../../../assets/technologies/java.svg' },
     { name: 'SQL', image: '../../../assets/technologies/sql.svg' },
-    {
-      name: 'React Native',
-      image: '../../../assets/technologies/react-native.svg',
-    },
+    { name: 'React Native', image: '../../../assets/technologies/react-native.svg' },
     { name: 'AWS', image: '../../../assets/technologies/aws.svg' },
     { name: 'Docker', image: '../../../assets/technologies/docker.svg' },
   ];
 
   constructor(
     private courseService: CoursesService,
+    private loginService: Login,
     private router: Router,
     private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
 
-    // Load courses from API
+    // Get the currently logged-in user's ID
+    this.userId = this.loginService.userId;
+
+    console.log('Logged-in User ID:', this.userId);
+
+    // Load all available courses
     this.loadCourses();
 
     // Read search term from Header query parameters
@@ -73,13 +69,8 @@ export class Courses implements OnInit, OnDestroy {
       });
   }
 
-  // Technology selection
   onTechSelected(tech: string): void {
-    console.log(`${tech} selected`);
-
     this.technologySelected = tech;
-
-    // Clear header search when a technology is selected
     this.searchTerm = '';
 
     this.router.navigate([], {
@@ -91,12 +82,10 @@ export class Courses implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
-  // Apply search, technology and available-test filters
   applyFilters(): void {
 
     let filtered = [...this.courses];
 
-    // If search term exists, search across all course titles
     if (this.searchTerm.trim()) {
       const searchText = this.searchTerm.trim().toLowerCase();
 
@@ -104,7 +93,6 @@ export class Courses implements OnInit, OnDestroy {
         course.title?.toLowerCase().includes(searchText)
       );
     } else {
-      // Otherwise, filter by selected technology
       filtered = filtered.filter((course) =>
         course.title?.toLowerCase().includes(
           this.technologySelected.toLowerCase()
@@ -112,29 +100,25 @@ export class Courses implements OnInit, OnDestroy {
       );
     }
 
-    // Show only courses having available questions
     if (this.onlyAvailableTest) {
       filtered = filtered.filter(
-        (course) => course.questionsAvailable
+        (course) => Number(course.questionCount) > 0
       );
     }
 
     this.filteredCourses = filtered;
   }
 
-  // Get courses for a particular technology
   getCoursesForTech(tech: string): Course[] {
     return this.courses.filter((course) =>
       course.title?.toLowerCase().includes(tech.toLowerCase())
     );
   }
 
-  // Available tests checkbox
   filterAvailableTests(): void {
     this.applyFilters();
   }
 
-  // Load courses from API
   loadCourses(): void {
     this.courseService
       .getAllCourses()
@@ -142,6 +126,7 @@ export class Courses implements OnInit, OnDestroy {
       .subscribe({
         next: (courses) => {
           this.courses = courses || [];
+          console.log('Courses loaded:', this.courses);
           this.applyFilters();
         },
         error: (error) => {
@@ -152,15 +137,18 @@ export class Courses implements OnInit, OnDestroy {
       });
   }
 
-  // Start exam
   startTest(courseId: number): void {
-    console.log(`Start test for course ID: ${courseId}`);
 
-    // Store user and course information
+    if (!this.userId) {
+      console.error('No logged-in user found.');
+      return;
+    }
+
+    console.log(`Starting test for User ID: ${this.userId}, Course ID: ${courseId}`);
+
     sessionStorage.setItem('userId', this.userId.toString());
     sessionStorage.setItem('courseId', courseId.toString());
 
-    // Navigate to exam start page
     this.router.navigate(['/exam/start']);
   }
 

@@ -80,27 +80,7 @@ export class Login {
     this.loginDisplay = true;
     this.isLoggedIn = true;
 
-    // Prepare user claims
-    const claims: Claim[] = [
-      {
-        claim: 'userId',
-        value: String(user.userId),
-        description: 'User ID'
-      },
-      {
-        claim: 'userName',
-        value: user.userName,
-        description: 'User Name'
-      },
-      {
-        claim: 'roles',
-        value: this.userRoles.join(','),
-        description: 'User Roles'
-      }
-    ];
-
-    this.claimsSubject.next(claims);
-    this.userIdSubject.next(this.userId);
+    this.updateUserSubjects();
   }
 
   // Restore user session after refreshing the browser
@@ -115,35 +95,27 @@ export class Login {
     }
 
     try {
+
       const user = JSON.parse(storedUser);
+
+      if (
+        !user ||
+        typeof user.userId !== 'number' ||
+        !user.userName ||
+        !Array.isArray(user.roles)
+      ) {
+        this.clearSession();
+        return;
+      }
 
       this.userId = user.userId;
       this.userName = user.userName;
-      this.userRoles = user.roles ?? [];
+      this.userRoles = user.roles;
 
       this.loginDisplay = true;
       this.isLoggedIn = true;
 
-      const claims: Claim[] = [
-        {
-          claim: 'userId',
-          value: String(user.userId),
-          description: 'User ID'
-        },
-        {
-          claim: 'userName',
-          value: user.userName,
-          description: 'User Name'
-        },
-        {
-          claim: 'roles',
-          value: this.userRoles.join(','),
-          description: 'User Roles'
-        }
-      ];
-
-      this.claimsSubject.next(claims);
-      this.userIdSubject.next(this.userId);
+      this.updateUserSubjects();
 
     } catch {
       this.clearSession();
@@ -152,8 +124,33 @@ export class Login {
 
   // Update login status
   setLoginDisplay(): void {
-  this.restoreSession();
-}
+    this.loginDisplay = this.isLoggedIn;
+  }
+
+  // Update claims and user ID subjects
+  private updateUserSubjects(): void {
+
+    const claims: Claim[] = [
+      {
+        claim: 'userId',
+        value: String(this.userId),
+        description: 'User ID'
+      },
+      {
+        claim: 'userName',
+        value: this.userName,
+        description: 'User Name'
+      },
+      {
+        claim: 'roles',
+        value: this.userRoles.join(','),
+        description: 'User Roles'
+      }
+    ];
+
+    this.claimsSubject.next(claims);
+    this.userIdSubject.next(this.userId);
+  }
 
   // Logout the current user
   logout(): void {
